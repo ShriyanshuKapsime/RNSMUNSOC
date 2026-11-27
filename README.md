@@ -2,17 +2,17 @@
 
 Official website for the **RNS Model United Nations Society (RNS MUNSOC)**.
 
-> **Status:** In Creation & Active Development 🚀
+> **Status:** In Creation & Active Development 
 
 ---
 
-## 📌 About
+##  About
 
 Welcome to the official repository for the new RNS MUNSOC website. This platform is being built to represent the society, showcase conferences, announce events, provide delegate resources, and manage registrations.
 
 ---
 
-## 🤝 Getting Started & Contributing
+##  Getting Started & Contributing
 
 Others are welcome to fork this repository and collaborate:
 
@@ -38,6 +38,6 @@ Others are welcome to fork this repository and collaborate:
 
 ---
 
-## 📜 Community & Contact
+##  Community & Contact
 
-Maintained by the **RNS MUNSOC** Team.
+Maintained by the **RNS MUNSOC** Technical Team.
