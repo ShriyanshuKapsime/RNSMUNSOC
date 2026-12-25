@@ -53,7 +53,7 @@ export function ResourcesPage({ onBackHome, onReplayPreloader }: ResourcesPagePr
           <span className="wing-ledger__idx">03</span>
           <div className="wing-ledger__copy">
             <h2>Rules of Procedure &amp; Guides</h2>
-            <p>Coming soon — study materials and resolution templates are being compiled.</p>
+            <p>Coming soon: study materials and resolution templates are being compiled.</p>
           </div>
         </div>
       </div>

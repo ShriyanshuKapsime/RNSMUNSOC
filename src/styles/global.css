@@ -325,11 +325,11 @@ body {
 }
 
 .hero-top-copy__mission {
-  max-width: 470px;
+  max-width: min(740px, 92vw);
   font-family: var(--mun-font-serif);
   font-weight: 500;
-  font-size: clamp(1.02rem, 1.22vw, 1.13rem);
-  line-height: 1.44;
+  font-size: clamp(0.98rem, 1.15vw, 1.08rem);
+  line-height: 1.38;
   color: var(--mun-ink-soft);
   text-wrap: balance;
   text-shadow: 0 1px 12px rgba(239, 229, 216, 0.45);
@@ -841,9 +841,23 @@ body {
   font-family: var(--mun-font-serif);
   font-weight: 400;
   font-size: clamp(0.94rem, min(1.16vw, 1.82vh), 1.08rem);
-  line-height: 1.44;
+  line-height: 1.46;
   color: rgba(20, 17, 16, 0.82);
   max-width: 48ch;
+}
+
+/* Inline Smoked Blue typographic emphasis for the 6 society wings (zero pills or harsh boxes) */
+.about-wing-mark {
+  font-weight: 600;
+  color: #2e4259;
+  border-bottom: 1px solid rgba(89, 107, 128, 0.44);
+  padding-bottom: 0.03em;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.about-wing-mark:hover {
+  color: var(--mun-violet-deep);
+  border-bottom-color: var(--mun-violet);
 }
 
 .about-pin-left__bottom {
@@ -2610,9 +2624,50 @@ body {
     margin: -14px 0 0 -14px;
     border-radius: 50%;
     border: 1px solid rgba(89, 107, 128, 0.48);
-    transition: width 0.22s var(--mun-ease-out), height 0.22s var(--mun-ease-out),
-      margin 0.22s var(--mun-ease-out), border-color 0.22s var(--mun-ease-out);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: width 0.24s var(--mun-ease-out), height 0.24s var(--mun-ease-out),
+      margin 0.24s var(--mun-ease-out), border-color 0.24s var(--mun-ease-out),
+      background-color 0.24s var(--mun-ease-out);
     will-change: transform;
+  }
+
+  .ig-cursor__label {
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 50%;
+    transform: translate(-50%, -3px);
+    font-family: var(--mun-font-mono);
+    font-size: 0.54rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mun-smoked-deep);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.24s var(--mun-ease-out), transform 0.24s var(--mun-ease-out);
+  }
+
+  .ig-cursor--hint .ig-cursor__ring {
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    border-color: var(--mun-smoked);
+    background: rgba(89, 107, 128, 0.08);
+    animation: igCursorPulse 2.2s ease-in-out infinite;
+  }
+
+  .ig-cursor--hint .ig-cursor__label {
+    opacity: 0.9;
+    transform: translate(-50%, 0);
+  }
+
+  .ig-cursor--interactive .ig-cursor__ring {
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+    border-color: var(--mun-violet);
   }
 
   .ig-cursor--pressed .ig-cursor__ring {
@@ -2620,6 +2675,19 @@ body {
     height: 44px;
     margin: -22px 0 0 -22px;
     border-color: var(--mun-violet);
+    animation: none;
+  }
+
+  @keyframes igCursorPulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(89, 107, 128, 0.28);
+    }
+    70% {
+      box-shadow: 0 0 0 8px rgba(89, 107, 128, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(89, 107, 128, 0);
+    }
   }
 }
 

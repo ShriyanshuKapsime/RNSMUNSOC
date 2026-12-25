@@ -203,16 +203,20 @@ export function AboutSection() {
               <p className="about-pin-lead">
                 Founded at RNS Institute of Technology in 2023, RNSIT Model
                 United Nations Society is a student-run home for diplomacy,
-                structured debate, research, and public speaking—welcoming
+                structured debate, research, and public speaking, welcoming
                 first-time delegates and seasoned chairs alike.
               </p>
               <p className="about-pin-body">
-                Across six specialized wings—Delegation &amp; Debate, Design,
-                Photography &amp; Video, Documentation, Technical, and Social
-                Media—we have hosted 10+ events, including weekly mock
-                councils, intra- and inter-collegiate conferences, world-affairs
-                quizzes, and community drives that turn curiosity into
-                real-world impact.
+                Across six specialized wings:{" "}
+                <span className="about-wing-mark">Delegation &amp; Debate</span>,{" "}
+                <span className="about-wing-mark">Design</span>,{" "}
+                <span className="about-wing-mark">Photography &amp; Video</span>,{" "}
+                <span className="about-wing-mark">Documentation</span>,{" "}
+                <span className="about-wing-mark">Technical</span>, and{" "}
+                <span className="about-wing-mark">Social Media</span>. We have
+                hosted 10+ events, including weekly mock councils, intra- and
+                inter-collegiate conferences, world-affairs quizzes, and
+                community drives that turn curiosity into real-world impact.
               </p>
             </div>
 

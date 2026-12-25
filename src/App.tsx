@@ -269,7 +269,7 @@ export function App() {
         />
       )}
 
-      <DualCursor interactive={false} />
+      <DualCursor hideHint={preloaderActive || lightboxOpen} />
     </>
   );
 }

@@ -351,7 +351,7 @@ export function HeroEventsShowcase({
                 rel="noopener noreferrer"
                 data-event-slug={ev.id}
                 className="event-slide"
-                aria-label={`${ev.title} — ${ev.dateLabel} (${ev.edition})`}
+                aria-label={`${ev.title}, ${ev.dateLabel} (${ev.edition})`}
               >
                 <span
                   className={`event-slide__media ${webglReady ? "event-slide__media--webgl" : ""}`}

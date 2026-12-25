@@ -41,6 +41,12 @@ export class ReliefFieldEngine {
   private reducedMotion = false;
   private disposed = false;
 
+  // One-time gentle demo sweep across the upper peace doves right after the preloader docks
+  private demoSweepActive = false;
+  private demoSweepDone = false;
+  private demoSweepTime = 0;
+  private demoPrevUv = new THREE.Vector2(0.24, 0.855);
+
   constructor(container: HTMLElement) {
     this.container = container;
     this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -179,8 +185,14 @@ export class ReliefFieldEngine {
     }
   }
 
-  // Intentionally a no-op now: reveal happens strictly on hover or touch, never auto-breathed!
-  public triggerOpeningBreath() {}
+  // Triggers a single graceful demo brush stroke across the upper peace doves right after preloader reveal
+  public triggerOpeningBreath() {
+    if (this.demoSweepDone || this.reducedMotion || this.disposed) return;
+    this.demoSweepDone = true;
+    this.demoSweepActive = true;
+    this.demoSweepTime = -0.22; // brief settle as the plaster curtain opens
+    this.demoPrevUv.set(0.22, 0.895);
+  }
 
   public setScrollProgress(p: number) {
     this.scrollProgress = THREE.MathUtils.clamp(p, 0, 1);
@@ -262,28 +274,76 @@ export class ReliefFieldEngine {
 
     if (!this.reducedMotion) {
       this.tapPulse = Math.max(0, this.tapPulse - dt * 2.5);
-      const moveMag = this.pointerDelta.length();
-      // STRICT hover or touch input ONLY — pure scrolling never triggers a reveal!
-      const isTouching = this.hasMoved && (this.isPointerDown || this.tapPulse > 0.05 || moveMag > 0.00055);
+      const userMoveMag = this.pointerDelta.length();
+      const userActive =
+        this.hasMoved && (this.isPointerDown || this.tapPulse > 0.05 || userMoveMag > 0.00055);
+
+      // Cancel demo sweep immediately if the visitor takes over with mouse or touch
+      if (this.demoSweepActive && (this.isPointerDown || userMoveMag > 0.0022)) {
+        this.demoSweepActive = false;
+      }
+
+      let activePtr = this.pointerUv;
+      let activeDelta = this.pointerDelta;
+      let isTouching = userActive;
+      let radius = this.isPointerDown ? 0.102 : this.tapPulse > 0.05 ? 0.094 : 0.086;
+      let densityGain = this.isPointerDown
+        ? 0.24
+        : this.tapPulse > 0.05
+        ? 0.30
+        : Math.min(0.26, 0.13 + userMoveMag * 3.0);
+
+      if (this.demoSweepActive) {
+        this.demoSweepTime += dt;
+        const passDur = 2.65;
+        const pauseDur = 0.35;
+        const totalDur = passDur * 2 + pauseDur;
+
+        if (this.demoSweepTime >= 0 && this.demoSweepTime <= passDur) {
+          // Pass 1: Slow graceful arc Left -> Right above "RNS MUN Society"
+          const rawT = this.demoSweepTime / passDur;
+          const eased = 0.5 - 0.5 * Math.cos(rawT * Math.PI);
+          const sx = 0.22 + eased * 0.56;
+          const sy = 0.895 + Math.sin(rawT * Math.PI) * 0.042;
+          const sweepPos = new THREE.Vector2(sx, sy);
+          activeDelta = sweepPos.clone().sub(this.demoPrevUv);
+          this.demoPrevUv.copy(sweepPos);
+          activePtr = sweepPos;
+          isTouching = true;
+          radius = 0.122;
+          densityGain = 0.22 * Math.sin(rawT * Math.PI * 0.90 + 0.15);
+        } else if (this.demoSweepTime > passDur && this.demoSweepTime < passDur + pauseDur) {
+          // Soft resting breath at the right dove before reversing
+          isTouching = false;
+          this.demoPrevUv.set(0.78, 0.875);
+        } else if (this.demoSweepTime >= passDur + pauseDur && this.demoSweepTime <= totalDur) {
+          // Pass 2: Slow graceful return Right -> Left above "RNS MUN Society"
+          const rawT = (this.demoSweepTime - (passDur + pauseDur)) / passDur;
+          const eased = 0.5 - 0.5 * Math.cos(rawT * Math.PI);
+          const sx = 0.78 - eased * 0.56;
+          const sy = 0.875 + Math.sin(rawT * Math.PI) * 0.038;
+          const sweepPos = new THREE.Vector2(sx, sy);
+          activeDelta = sweepPos.clone().sub(this.demoPrevUv);
+          this.demoPrevUv.copy(sweepPos);
+          activePtr = sweepPos;
+          isTouching = true;
+          radius = 0.122;
+          densityGain = 0.22 * Math.sin(rawT * Math.PI * 0.90 + 0.15);
+        } else if (this.demoSweepTime > totalDur) {
+          this.demoSweepActive = false;
+        }
+      }
 
       const readRT = this.flowTargets[this.flowIndex];
       const writeRT = this.flowTargets[1 - this.flowIndex];
 
       this.flowMat.uniforms.tPrev.value = readRT.texture;
-      this.flowMat.uniforms.uPointer.value.copy(this.pointerUv);
-      this.flowMat.uniforms.uDelta.value.copy(this.pointerDelta);
+      this.flowMat.uniforms.uPointer.value.copy(activePtr);
+      this.flowMat.uniforms.uDelta.value.copy(activeDelta);
       this.flowMat.uniforms.uHasInput.value = isTouching ? 1.0 : 0.0;
       this.flowMat.uniforms.uDt.value = dt;
-      this.flowMat.uniforms.uRadius.value = this.isPointerDown
-        ? 0.102
-        : this.tapPulse > 0.05
-        ? 0.094
-        : 0.086;
-      this.flowMat.uniforms.uDensityGain.value = this.isPointerDown
-        ? 0.24
-        : this.tapPulse > 0.05
-        ? 0.30
-        : Math.min(0.26, 0.13 + moveMag * 3.0);
+      this.flowMat.uniforms.uRadius.value = radius;
+      this.flowMat.uniforms.uDensityGain.value = densityGain;
       this.flowMat.uniforms.uScrollShift.value = scrollDelta * 0.52;
 
       this.renderer.setRenderTarget(writeRT);
