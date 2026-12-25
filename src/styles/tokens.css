@@ -1,35 +1,41 @@
 :root {
-  /* Exact User Color Theme (preserved for accents, surfaces & glyphs) */
-  --mun-kumera: #754b1e;
-  --mun-twine: #a77f4e;
-  --mun-grain: #c5b788;
-  --mun-norway: #71a076;
-  --mun-cowboy: #452024;
-
-  /* Natural Warm Limestone Plaster Tone of the UN General Assembly Hall (#b69e86) */
+  /* Venetian Sand & Warm Archival Paper Foundation */
   --mun-plaster: #b69e86;
   --mun-plaster-light: #efe5d8;
+  --mun-paper: #f4ece0;
   --mun-plaster-deep: #9c8670;
 
-  /* High-Contrast Editorial Inks (~7.5:1 primary, ~6:1 soft, ~4.9:1 muted on #b69e86) */
+  /* Strictly Smoked Blue & Muted Violet Palette */
+  --mun-smoked: #596b80;
+  --mun-smoked-mid: #47596d;
+  --mun-smoked-deep: #344252;
+  --mun-smoked-wash: rgba(89, 107, 128, 0.13);
+  --mun-smoked-border: rgba(52, 66, 82, 0.36);
+
+  --mun-violet: #51485f;
+  --mun-violet-deep: #393145;
+  --mun-violet-wash: rgba(81, 72, 95, 0.13);
+  --mun-violet-border: rgba(81, 72, 95, 0.44);
+
+  /* High-Contrast Editorial Inks */
   --mun-ink-deep: #141110;
-  --mun-ink-soft: rgba(20, 17, 16, 0.86);
+  --mun-ink-soft: rgba(20, 17, 16, 0.88);
   --mun-ink-muted: rgba(20, 17, 16, 0.72);
-  --mun-accent-ink: #3f2309;
-  --mun-olive-deep: #2c4a30;
+  --mun-accent-ink: var(--mun-smoked-deep);
+  --mun-accent-violet: var(--mun-violet-deep);
 
   /* Semantic Roles */
   --mun-canvas: var(--mun-plaster);
   --mun-ink: var(--mun-ink-deep);
-  --mun-border: rgba(20, 17, 16, 0.24);
+  --mun-border: rgba(52, 66, 82, 0.28);
 
-  /* Typography */
+  /* Editorial Typography — ZERO Sans-Serif (Authoritative Serif + Restrained Archival Mono) */
   --mun-font-serif: "Cormorant Garamond", "Georgia", serif;
-  --mun-font-sans: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
-  --mun-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --mun-font-sans: "Cormorant Garamond", "Georgia", serif;
+  --mun-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Motion */
-  --mun-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --mun-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --mun-ease-plaster: cubic-bezier(0.4, 0, 0.48, 0.94);
 
   /* Layout */

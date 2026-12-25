@@ -330,23 +330,51 @@ export const RELIEF_FRAGMENT_SHADER = /* glsl */ `
     // Clean organic aperture (ZERO blur inside the sculpture itself!)
     float maskNoise = fbm(vUv * vec2(uAspect * 4.2, 4.2) - flowVel * 0.4 + vec2(t * 0.015, 0.0));
     float field = max(max(flowDensity * 1.40, ambientField), uStaticFallback * 0.92);
-    float reveal = smoothstep(0.16, 0.64, field + (maskNoise - 0.5) * 0.15);
+    float dynamicReveal = smoothstep(0.16, 0.64, field + (maskNoise - 0.5) * 0.15);
+
+    // Keep the central circular UN emblem permanently carved into the plaster (~65% visible),
+    // softly feathered inside the outer ring so it stays grounded & iconic without fighting text.
+    // Measured strictly in mural UV space so it remains locked to the emblem on every viewport.
+    vec2 embDiff = (mUv - vec2(0.50, 0.585)) * vec2(uMuralAspect, 1.0);
+    float embDist = length(embDiff);
+    float embMask = 1.0 - smoothstep(0.115, 0.215, embDist + (maskNoise - 0.5) * 0.024);
+    float persistentEmblem = embMask * 0.66;
+
+    float reveal = max(dynamicReveal, persistentEmblem);
 
     // Pure single-slab multiplication: every dove feather, flag fold, UN leaf, podium step & mic
     // emerges razor-sharp directly out of the unbroken #b69e86 Venetian plaster wall!
     vec3 finalCol = plasterAlbedo * mix(1.0, sculptRatio, reveal);
 
-    // Whisper-subtle mineral edge sheen strictly on brisk active hover strokes (0% idle!)
+    // Minimal living smoke-wisp tint — STRICTLY Smoked Blue (#596B80), zero violet!
+    // Appears ONLY on hover / click / touch — largely warm beige with delicate drifting
+    // wisps of muted blue playing softly inside the reveal (0% on idle ambient reveals!).
+    vec3 smokedBlue = vec3(0.349, 0.420, 0.502); // #596b80
+
+    // Domain-warped curling smoke coordinates advected slightly by pointer velocity & time
+    vec2 smokeUv = vUv * vec2(uAspect * 2.8, 2.8) - flowVel * 1.6;
+    vec2 warp = vec2(
+      fbm(smokeUv + vec2(t * 0.08, -t * 0.05)),
+      fbm(smokeUv + vec2(5.2 - t * 0.06, 1.3 + t * 0.07))
+    );
+    float blueWisp = smoothstep(0.55, 0.84, fbm(smokeUv * 1.15 + warp * 1.45 + vec2(t * 0.05, 0.4)));
+
+    // Confine smoke strictly inside the interactive hover/click trail
+    float hoverEnvelope = smoothstep(0.14, 0.68, flowDensity + (maskNoise - 0.5) * 0.12);
+    float blueAlpha = blueWisp * hoverEnvelope * 0.24;
+
+    // Layer whisper-thin blue wisps onto the already-multiplied warm beige relief (majority stays pure beige!)
+    finalCol = mix(finalCol, (smokedBlue * 1.16) * mix(1.0, sculptRatio, reveal), blueAlpha);
+
+    // Whisper-subtle Smoked Blue edge sheen strictly on brisk active hover strokes (0% idle!)
     vec2 texel = vec2(1.0 / 1671.0, 1.0 / 941.0);
     float rx = texture2D(tMural, clamp(mUv + vec2(texel.x, 0.0), 0.001, 0.999)).r -
                texture2D(tMural, clamp(mUv - vec2(texel.x, 0.0), 0.001, 0.999)).r;
     float ry = texture2D(tMural, clamp(mUv + vec2(0.0, texel.y), 0.001, 0.999)).r -
                texture2D(tMural, clamp(mUv - vec2(0.0, texel.y), 0.001, 0.999)).r;
     float crispEdge = smoothstep(0.020, 0.095, length(vec2(rx, ry)));
-    float sheenAmt = clamp(velMag * 3.5 * crispEdge * smoothstep(0.16, 0.60, flowDensity), 0.0, 0.12);
-    vec3 warmOchre  = vec3(0.655, 0.498, 0.306);
-    vec3 sageNorway = vec3(0.443, 0.627, 0.463);
-    finalCol = mix(finalCol, mix(warmOchre, sageNorway, smoothstep(-0.04, 0.04, rx - ry)), sheenAmt);
+    float sheenAmt = clamp(velMag * 2.8 * crispEdge * smoothstep(0.18, 0.62, flowDensity), 0.0, 0.11);
+    finalCol = mix(finalCol, smokedBlue, sheenAmt);
 
     gl_FragColor = vec4(clamp(finalCol, 0.0, 1.0), 1.0);
   }

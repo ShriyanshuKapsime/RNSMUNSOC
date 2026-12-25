@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { loadAndSampleLogo, type SampledLogoData } from "./webgl/logoSampler";
 import { ReliefFieldEngine, type ChamberPageId } from "./webgl/ReliefFieldEngine";
 import { ParticlePreloader } from "./components/ParticlePreloader";
 import { DualCursor } from "./components/DualCursor";
+import { ArchivalScrollRail } from "./components/ArchivalScrollRail";
+import { ArchivalDivider } from "./components/ArchivalDivider";
 import { HeroEventsShowcase } from "./components/HeroEventsShowcase";
 import { AboutSection } from "./components/AboutSection";
 import { GallerySection } from "./components/GallerySection";
@@ -11,6 +15,8 @@ import { ContactSection } from "./components/ContactSection";
 import { EventsPage } from "./components/EventsPage";
 import { TeamPage } from "./components/TeamPage";
 import { ResourcesPage } from "./components/ResourcesPage";
+
+gsap.registerPlugin(ScrollTrigger);
 
 type SiteView = "home" | "events" | "team" | "resources";
 
@@ -62,11 +68,11 @@ export function App() {
     };
   }, []);
 
-  // 3. Smooth Lenis scroll synced to persistent WebGL relief background
+  // 3. Smooth Lenis scroll synced tightly to GSAP ScrollTrigger & WebGL relief engine
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const lenis = new Lenis({
-      duration: reducedMotion ? 0.01 : 1.1,
+      duration: reducedMotion ? 0.01 : 1.15,
       smoothWheel: !reducedMotion,
       touchMultiplier: 1.25,
     });
@@ -75,17 +81,17 @@ export function App() {
     lenis.on("scroll", ({ scroll, progress }: { scroll: number; progress: number }) => {
       engineRef.current?.setScrollProgress(progress);
       setHeaderScrolled(scroll > 36);
+      ScrollTrigger.update();
     });
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    rafId = window.requestAnimationFrame(raf);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
       lenis.destroy();
       lenisRef.current = null;
     };
@@ -218,8 +224,11 @@ export function App() {
               onOpenEventsPage={() => transitionToView("events", "security")}
               onSkipToAbout={() => scrollToSection("#about")}
             />
+            <ArchivalDivider label="Chronicle" code="I" accent="smoked" />
             <AboutSection />
+            <ArchivalDivider label="Archive" code="II" accent="violet" />
             <GallerySection onLightboxChange={setLightboxOpen} />
+            <ArchivalDivider label="Dispatch" code="III" accent="smoked" />
             <ContactSection />
           </>
         )}
@@ -253,7 +262,14 @@ export function App() {
         onDockComplete={handleDockComplete}
       />
 
-      <DualCursor interactive={false} />
+      {view === "home" && (
+        <ArchivalScrollRail
+          visible={!preloaderActive && !lightboxOpen}
+          onJump={scrollToSection}
+        />
+      )}
+
+      <DualCursor hideHint={preloaderActive || lightboxOpen} />
     </>
   );
 }

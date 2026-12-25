@@ -723,11 +723,11 @@ export function ParticlePreloader({
       };
     }
 
-    const gatherDur = 4.4;
-    const holdDur = 0.72;
-    const flipDur = 1.28;
-    const settleDur = 0.42;
-    const dockDur = 0.92;
+    const gatherDur = 2.85;
+    const holdDur = 0.42;
+    const flipDur = 0.85;
+    const settleDur = 0.28;
+    const dockDur = 0.60;
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -750,8 +750,8 @@ export function ParticlePreloader({
     // Crisp vector silhouette applies cleanly as each letter settles (per-tile gated in shader)
     tl.to(
       animRef.current,
-      { maskStrength: 1, duration: 2.2, ease: "sine.inOut" },
-      0.55
+      { maskStrength: 1, duration: 1.42, ease: "sine.inOut" },
+      0.36
     );
 
     // Beat 2: Calm hold on the full 193-flag mosaic logo
@@ -773,13 +773,13 @@ export function ParticlePreloader({
 
     // Seamless cohesive crossfade onto crisp high-res DOM official logo
     if (flyEl) {
-      tl.to(flyEl, { opacity: 1, duration: 0.30, ease: "sine.inOut" }, "-=0.18");
+      tl.to(flyEl, { opacity: 1, duration: 0.20, ease: "sine.inOut" }, "-=0.12");
     }
     tl.to(
       animRef.current,
       {
         globalFade: 1,
-        duration: 0.32,
+        duration: 0.21,
         ease: "sine.out",
       },
       "<"

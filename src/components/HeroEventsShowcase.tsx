@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { EVENTS_LIST, SOCIETY_COPY } from "../data/societyData";
 import {
   CurvedEventsCanvas,
   type CurvedCardState,
   type CurvedEventsCanvasHandle,
 } from "./CurvedEventsCanvas";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface HeroEventsShowcaseProps {
   visible: boolean;
@@ -14,28 +18,28 @@ interface HeroEventsShowcaseProps {
 
 const GAP_GLYPHS: Array<{ color: string; label: string; d: string; len: number }> = [
   {
-    color: "#754b1e",
+    color: "#344252",
     label: "Scales",
     // Iconic diplomatic Scales of Justice (01 RNSMUN -> 02 Nexus)
     d: "M92 40 V136 M62 136 H122 M44 56 H140 M44 56 L28 98 H60 L44 56 M140 56 L124 98 H156 L140 56 M92 40 A7 7 0 1 0 92 26 A7 7 0 1 0 92 40 Z",
     len: 720,
   },
   {
-    color: "#2c4a30",
+    color: "#4a5d73",
     label: "Globe",
     // Clean UN azimuthal globe with latitude & longitude arcs (02 Nexus -> 03 Atlas)
     d: "M92 34 A56 56 0 1 0 92 146 A56 56 0 1 0 92 34 Z M36 90 H148 M92 34 V146 M92 34 C66 52, 66 128, 92 146 M92 34 C118 52, 118 128, 92 146 M46 64 C74 74, 110 74, 138 64 M46 116 C74 106, 110 106, 138 116",
     len: 980,
   },
   {
-    color: "#452024",
+    color: "#51485f",
     label: "Charter",
     // Open UN Charter / World Affairs Atlas book (03 Atlas -> 04 Kadalekayi Parishe)
     d: "M92 56 C74 46, 52 46, 34 56 V126 C52 116, 74 116, 92 126 C110 116, 132 116, 150 126 V56 C132 46, 110 46, 92 56 Z M92 56 V126 M48 74 C60 69, 70 69, 80 74 M48 92 C60 87, 70 87, 80 92 M104 74 C114 69, 124 69, 136 74 M104 92 C114 87, 124 87, 136 92",
     len: 720,
   },
   {
-    color: "#754b1e",
+    color: "#393145",
     label: "Olive",
     // UN olive branch sprig symbolizing peace & sustainability (04 Parishe -> View All)
     d: "M48 136 C74 114, 104 84, 134 40 M76 114 C60 112, 52 100, 62 88 C74 88, 82 100, 76 114 Z M96 92 C80 88, 76 74, 86 64 C98 66, 104 78, 96 92 Z M116 68 C104 62, 102 48, 114 40 C124 44, 126 56, 116 68 Z M86 106 C100 114, 114 110, 118 98 C106 94, 94 98, 86 106 Z M108 82 C122 86, 134 80, 136 68 C124 66, 114 72, 108 82 Z",
@@ -60,8 +64,32 @@ export function HeroEventsShowcase({
   const progressLineRef = useRef<SVGPathElement | null>(null);
   const counterRef = useRef<HTMLSpanElement | null>(null);
   const cueRef = useRef<HTMLParagraphElement | null>(null);
+  const sealRingRef = useRef<SVGSVGElement | null>(null);
 
   const [webglReady, setWebglReady] = useState(false);
+
+  // Subtle archival postmark seal rotates gently with scroll via GSAP ScrollTrigger
+  useEffect(() => {
+    const section = sectionRef.current;
+    const seal = sealRingRef.current;
+    if (!section || !seal) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(seal, {
+        rotate: 110,
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.4,
+        },
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
 
   const images = useMemo(() => EVENTS_LIST.map((e) => e.image), []);
 
@@ -235,10 +263,41 @@ export function HeroEventsShowcase({
         aria-label="RNS MUN Society Hero and Events"
       >
         <div ref={stageRef} className="hero-events-stage">
-          {/* Upper Hero Band — quote removed for cleaner focus on title & curved event cards */}
+          {/* Upper Hero Band — subtle archival postmark seal rotates gently on scroll */}
           <div className={`hero-top-copy ${visible ? "hero-top-copy--visible" : ""}`}>
+            <svg
+              ref={sealRingRef}
+              className="hero-postmark-seal"
+              width="124"
+              height="124"
+              viewBox="0 0 124 124"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <path
+                  id="heroSealArc"
+                  d="M62 62 m-46 0 a46 46 0 1 1 92 0 a46 46 0 1 1 -92 0"
+                />
+              </defs>
+              <circle cx="62" cy="62" r="56" stroke="currentColor" strokeWidth="1" strokeDasharray="3 3" />
+              <circle cx="62" cy="62" r="34" stroke="currentColor" strokeWidth="0.9" />
+              <path d="M62 32v6M62 86v6M32 62h6M86 62h6" stroke="currentColor" strokeWidth="0.9" />
+              <text
+                fill="currentColor"
+                fontFamily="IBM Plex Mono, monospace"
+                fontSize="7.4"
+                letterSpacing="2.2"
+              >
+                <textPath href="#heroSealArc" startOffset="2%">
+                  RNSIT MUNSOC · BENGALURU · EST 2023 ·
+                </textPath>
+              </text>
+            </svg>
             <p className="hero-top-copy__eyebrow">{SOCIETY_COPY.eyebrow}</p>
-            <h1 className="hero-top-copy__title">{SOCIETY_COPY.wordmark}</h1>
+            <h1 className="hero-top-copy__title">
+              RNS <span className="hero-title-mun">MUN</span> Society
+            </h1>
             <p className="hero-top-copy__mission">
               {SOCIETY_COPY.missionLines[0]} {SOCIETY_COPY.missionLines[1]}
             </p>
@@ -292,7 +351,7 @@ export function HeroEventsShowcase({
                 rel="noopener noreferrer"
                 data-event-slug={ev.id}
                 className="event-slide"
-                aria-label={`${ev.title} — ${ev.dateLabel} (${ev.edition})`}
+                aria-label={`${ev.title}, ${ev.dateLabel} (${ev.edition})`}
               >
                 <span
                   className={`event-slide__media ${webglReady ? "event-slide__media--webgl" : ""}`}
@@ -386,8 +445,8 @@ export function HeroEventsShowcase({
                 <path
                   ref={progressLineRef}
                   d="M2 7 C28 5, 58 8, 86 6 C112 4.5, 130 6.8, 146 5.5"
-                  stroke="#141110"
-                  strokeWidth="1.6"
+                  stroke="#51485f"
+                  strokeWidth="2.3"
                   strokeLinecap="round"
                   strokeDasharray="148"
                   strokeDashoffset="136"
