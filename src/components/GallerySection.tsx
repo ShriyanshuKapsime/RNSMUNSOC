@@ -33,6 +33,19 @@ export function GallerySection({ onLightboxChange }: GallerySectionProps) {
   const reducedMotionRef = useRef(false);
 
   const platesLoop = [...GALLERY_PLATES, ...GALLERY_PLATES];
+  // Pad full-grid batches to a complete multiple of 6 columns so there is never an empty seam row
+  const fullGridRemainder = GALLERY_PLATES.length % 6;
+  const fillerPicks = [14, 17, 20, 23, 26]; // distinct events away from top/bottom seam edges
+  const fullGridItems =
+    fullGridRemainder === 0
+      ? GALLERY_PLATES.map((plate, originalIndex) => ({ plate, originalIndex }))
+      : [
+          ...GALLERY_PLATES.map((plate, originalIndex) => ({ plate, originalIndex })),
+          ...Array.from({ length: 6 - fullGridRemainder }, (_, k) => {
+            const pick = fillerPicks[k % fillerPicks.length] % GALLERY_PLATES.length;
+            return { plate: GALLERY_PLATES[pick], originalIndex: pick };
+          }),
+        ];
   const anyOverlayOpen = fullOpen || expandedIndex !== null;
 
   const wrapOffset = useCallback((value: number) => {
@@ -290,16 +303,16 @@ export function GallerySection({ onLightboxChange }: GallerySectionProps) {
 
             <DraggableContainer variant="masonry" autoSpeedX={-24} autoSpeedY={-10}>
               <GridBody>
-                {GALLERY_PLATES.map((plate, index) => {
+                {fullGridItems.map(({ plate, originalIndex }, index) => {
                   const col = index % 6;
                   const parallax = (col % 2 === 0 ? 1 : -1) * (0.45 + (col % 3) * 0.28);
                   return (
                     <GridItem
-                      key={plate.id}
+                      key={`${plate.id}-${index}`}
                       delay={0.02 + (index % 12) * 0.02}
                       parallax={parallax}
-                      ariaLabel={`View gallery photo ${index + 1}`}
-                      onClick={() => setExpandedIndex(index)}
+                      ariaLabel={`View gallery photo ${originalIndex + 1}`}
+                      onClick={() => setExpandedIndex(originalIndex)}
                       className={`ids-photo-card ids-photo-card--${plate.aspect}`}
                     >
                       <img
@@ -345,7 +358,9 @@ export function GallerySection({ onLightboxChange }: GallerySectionProps) {
               </div>
 
               <div className="gallery-lightbox__media">
-                <img src={activePlate.image} alt={activePlate.imageAlt} />
+                <div key={activePlate.id} className="gallery-lightbox__plate">
+                  <img src={activePlate.image} alt={activePlate.imageAlt} />
+                </div>
               </div>
 
               <div className="gallery-lightbox__bottom gallery-lightbox__bottom--minimal">

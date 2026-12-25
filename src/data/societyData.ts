@@ -214,15 +214,14 @@ export const EVENTS_LIST: MunEventItem[] = [
 ];
 
 /**
- * All 36 Google Drive photographs ONLY (no images from the old website):
- * - RNSMUN: all 13
- * - Kadalekayi Parishe: all 10
- * - Nexus: all 7
- * - Stormwater audits: all 2
- * - First general meeting: 4 selected moments
- * Interleaved cleanly for visual variety; descriptions intentionally omitted from gallery UI.
+ * Gallery photographs (descriptions intentionally omitted from gallery UI):
+ * - First frames: featured Kadalekayi Parishe 2026 photos
+ * - All 36 Google Drive photographs (RNSMUN 13, Kadalekayi Parishe 12 total,
+ *   Nexus 7, Stormwater audits 2, First general meeting 4)
  */
 export const GALLERY_PLATES: GalleryPlate[] = [
+  { id: "d37", image: "/photos/drive/kadlekayi-parishe-12.jpg", imageAlt: "Kadalekayi Parishe 2026 team group photo with event frame", aspect: "classic" },
+  { id: "d38", image: "/photos/drive/kadlekayi-parishe-11.jpg", imageAlt: "Kadalekayi Parishe 2026 paper bag submission desk", aspect: "classic" },
   { id: "d01", image: "/photos/drive/rnsmun-01.jpg", imageAlt: "RNSMUN photo 1", aspect: "wide" },
   { id: "d02", image: "/photos/drive/nexus-01.jpg", imageAlt: "Nexus photo 1", aspect: "classic" },
   { id: "d03", image: "/photos/drive/kadlekayi-parishe-01.jpg", imageAlt: "Kadalekayi Parishe photo 1", aspect: "editorial" },

@@ -98,7 +98,7 @@ npm run preview
 ## Branch Workflow
 
 - `main` — stable production baseline
-- `Shriyanshu` — active feature & experiment branch (branched from `main`); changes are reviewed and merged back into `main` when approved.
+- `shriyanshu` — active feature & experiment branch (branched from `main`); changes are reviewed and merged back into `main` when approved.
 
 ---
 

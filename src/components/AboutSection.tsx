@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SOCIETY_COPY } from "../data/societyData";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface JourneySlide {
   year: string;
@@ -57,7 +61,31 @@ export function AboutSection() {
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const titleRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const barFillRef = useRef<HTMLSpanElement | null>(null);
+  const sealRef = useRef<SVGSVGElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  // Subtle archival chronicle seal turns smoothly with scroll progress via GSAP ScrollTrigger
+  useEffect(() => {
+    const track = trackRef.current;
+    const seal = sealRef.current;
+    if (!track || !seal) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(seal, {
+        rotate: 90,
+        ease: "none",
+        scrollTrigger: {
+          trigger: track,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.45,
+        },
+      });
+    }, track);
+
+    return () => ctx.revert();
+  }, []);
 
   // Scroll-linked pinned horizontal carousel physics (smooth damped rAF)
   useEffect(() => {
@@ -151,6 +179,22 @@ export function AboutSection() {
         <div className="about-pin-grid">
           {/* LEFT: Pinned Rich Editorial About Column */}
           <div className="about-pin-left">
+            <svg
+              ref={sealRef}
+              className="about-watermark-seal"
+              width="210"
+              height="210"
+              viewBox="0 0 210 210"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="105" cy="105" r="96" stroke="currentColor" strokeWidth="1" strokeDasharray="4 4" />
+              <circle cx="105" cy="105" r="76" stroke="currentColor" strokeWidth="0.9" />
+              <ellipse cx="105" cy="105" rx="76" ry="32" stroke="currentColor" strokeWidth="0.8" />
+              <ellipse cx="105" cy="105" rx="32" ry="76" stroke="currentColor" strokeWidth="0.8" />
+              <line x1="29" y1="105" x2="181" y2="105" stroke="currentColor" strokeWidth="0.8" />
+              <line x1="105" y1="29" x2="105" y2="181" stroke="currentColor" strokeWidth="0.8" />
+            </svg>
             <div className="about-pin-left__top">
               <p className="about-pin-eyebrow">Society &amp; Mandate</p>
               <h2 id="about-heading" className="about-pin-title">
